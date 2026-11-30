@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "name": "Lantern Quay",
+  "app_id": "org.garnetengine.lanternquay",
+  "version": "0.1.0",
+  "executable": "LanternQuay",
+  "entry": "desktop.cr",
+  "dependencies": [
+    "garnet-engine",
+    "garnet-text-system",
+    "garnet-animation",
+    "garnet-graphics-stb",
+    "garnet-model",
+    "garnet-physics3d",
+    "garnet-text-harfbuzz",
+    "garnet-ui",
+    "harfbuzz"
+  ],
+  "assets": {
+    "roots": [
+      "assets"
+    ]
+  },
+  "scenes": {
+    "paths": [],
+    "start": null
+  },
+  "specs": [
+    "spec/lantern_quay_spec.cr",
+    "route_spec.cr"
+  ],
+  "targets": {
+    "desktop-gl": {
+      "platform": "desktop",
+      "backend": "gl"
+    },
+    "desktop-metal": {
+      "platform": "desktop",
+      "backend": "metal",
+      "dependencies": [
+        "garnet-renderer-metal",
+        "appkit"
+      ],
+      "flags": [
+        "-Dgarnet_metal"
+      ]
+    }
+  },
+  "default_target": "desktop-gl"
+}
