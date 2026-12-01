@@ -71,6 +71,39 @@ module Garnet::Examples::LanternQuay
       rows
     end
 
+    # Source of `shaders/shore.slang`, the Slang module that recreates this
+    # shoreline in the water fragment shaders: `quayShore(p)` is the distance
+    # from world xz *p* to the nearest shore edge, using the same linear
+    # interpolation between rows as terrain and walking limits. The spec keeps
+    # the checked-in module equal to this text; after changing the shore, write
+    # it to `shaders/shore.slang` and run `garnet shaders build`.
+    def self.shore_slang : String
+      String.build do |io|
+        io << "// Generated from Island::SHORE by Island.shore_slang (island.cr). Do not edit.\n"
+        io << "module shore;\n\n"
+        io << "public float quayShore(float2 p) {\n"
+        first = SHORE.first
+        last = SHORE.last
+        io << "    if (p.y < #{first[0]}) return length(p - float2(clamp(p.x, #{first[1]}, #{first[2]}), #{first[0]}));\n"
+        (SHORE.size - 1).times do |i|
+          z0, west0, east0 = SHORE[i]
+          z1, west1, east1 = SHORE[i + 1]
+          io << "    if (p.y <= #{z1}) {\n"
+          io << "        float t = (p.y - (#{z0})) / #{z1 - z0};\n"
+          io << "        float west = abs(p.x - lerp(#{west0}, #{west1}, t)) * #{edge_scale(west1 - west0, z1 - z0)};\n"
+          io << "        float east = abs(p.x - lerp(#{east0}, #{east1}, t)) * #{edge_scale(east1 - east0, z1 - z0)};\n"
+          io << "        return min(west, east);\n"
+          io << "    }\n"
+        end
+        io << "    return length(p - float2(clamp(p.x, #{last[1]}, #{last[2]}), #{last[0]}));\n"
+        io << "}\n"
+      end
+    end
+
+    private def self.edge_scale(dx, dz) : Float32
+      dz / ::Math.sqrt(dx * dx + dz * dz)
+    end
+
     FOREST_ROAD = [
       {-2.55_f32, -6.7_f32}, {-2.55_f32, -7.7_f32}, {-4.75_f32, -10_f32}, {-8.5_f32, -12.5_f32},
       {-10.5_f32, -16_f32}, {-10_f32, -20_f32}, {-13.2_f32, -23_f32}, {-17.2_f32, -24.5_f32},

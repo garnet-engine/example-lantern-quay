@@ -13,29 +13,6 @@ module Garnet::Examples::LanternQuay
       M::Vec2.new(0.01_f32, 1_f32),
     ], sides: 9)
 
-    # Recreate the same shoreline in each backend's water fragment shader.
-    private def self.shore_shader : String
-      String.build do |io|
-        io << "float quayShore(vec2 p) {\n"
-        first = Island::SHORE.first
-        last = Island::SHORE.last
-        io << "if (p.y < #{first[0]}) return length(p - vec2(clamp(p.x, #{first[1]}, #{first[2]}), #{first[0]}));\n"
-        (Island::SHORE.size - 1).times do |i|
-          z0, west0, east0 = Island::SHORE[i]
-          z1, west1, east1 = Island::SHORE[i + 1]
-          io << "if (p.y <= #{z1}) { float t = (p.y - (#{z0})) / #{z1 - z0};\n"
-          io << "float west = abs(p.x - mix(#{west0}, #{west1}, t)) * #{edge_scale(west1 - west0, z1 - z0)};\n"
-          io << "float east = abs(p.x - mix(#{east0}, #{east1}, t)) * #{edge_scale(east1 - east0, z1 - z0)};\n"
-          io << "return min(west, east); }\n"
-        end
-        io << "return length(p - vec2(clamp(p.x, #{last[1]}, #{last[2]}), #{last[0]})); }\n"
-      end
-    end
-
-    private def self.edge_scale(dx, dz) : Float32
-      dz / ::Math.sqrt(dx * dx + dz * dz)
-    end
-
     private def batch_boxes(draws : Array(G::Draw3D)) : Array(G::Draw3D)
       source_xyz = BOX.positions.to_a
       source_normals = BOX.normals.not_nil!.to_a

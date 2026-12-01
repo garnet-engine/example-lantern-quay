@@ -244,3 +244,8 @@ describe Quay::Town do
   end
 end
 
+describe Quay::Island do
+  it "keeps the water shaders' shore module in step with the island shoreline" do
+    File.read(File.expand_path("../shaders/shore.slang", __DIR__)).should eq(Quay::Island.shore_slang)
+  end
+end
