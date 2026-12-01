@@ -65,6 +65,17 @@ The built-in PBR shader lights textured surfaces with tangent-space normals.
 The animated water computes waves, a Fresnel term, shore foam and
 stylized lantern streaks with a custom fragment shader.
 
+The harbour water and the cave pool are Slang programs in `shaders/`
+(`water.slang`, `pool.slang`) sharing `water_shading.slang`. Shore foam
+uses `shore.slang`, which `Island.shore_slang` generates from the island
+shoreline; a spec checks that it matches. After changing the shore or a
+shader, regenerate `shore.slang` from `Island.shore_slang` and rebuild the
+generated Crystal modules and backend sources from the workspace root:
+
+```sh
+scripts/garnet shaders build example-lantern-quay/shaders
+```
+
 ## How it uses the engine
 
 `desktop.cr` is the whole entry point: `World.new`, `App::Desktop`, the

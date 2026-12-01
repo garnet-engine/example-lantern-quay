@@ -1,6 +1,7 @@
 require "./town"
 require "garnet-model"
 require "garnet-graphics-stb"
+require "./shaders/*"
 
 module Garnet::Examples::LanternQuay
   alias G = Garnet::Graphics
@@ -10,13 +11,7 @@ module Garnet::Examples::LanternQuay
   alias Color = Garnet::Color
 
   class Scenery
-    private WATER_SHADING = shore_shader + {{ read_file("#{__DIR__}/water.glsl") }}
-    private WATER         = G::Fragment3D.new(
-      glsl: "#version 330 core\nin vec3 worldPosition;\nuniform vec4 userParameters;\nout vec4 pixel;\n" +
-            WATER_SHADING + "\nvoid main() { pixel = vec4(quayWater(worldPosition.xz, userParameters.x, userParameters.y, userParameters.z, userParameters.w), 1.0); }",
-      metal: "#define vec2 float2\n#define vec3 float3\n" + WATER_SHADING +
-             "\nfragment float4 mesh3d_fragment(Mesh3DVertex input [[stage_in]], constant float4 &params [[buffer(4)]]) { " +
-             "return float4(quayWater(input.world_position.xz, params.x, params.y, params.z, params.w), 1.0); }")
+    private WATER  = G::Fragment3D.new(Shaders::Water::QUAY_WATER_FRAGMENT, Shaders::Water::QuayWaterParameters)
     private REPEAT = G::Sampler3D.new(wrap_u: :repeat, wrap_v: :repeat)
     private BOX    = box_mesh
     private GABLE  = G::Mesh3D.new(
@@ -503,8 +498,13 @@ module Garnet::Examples::LanternQuay
     private def update_outdoors : Nil
       update_lighting
       orbit = @camera[Orbit]
+      water = Shaders::Water::QuayWaterParameters.new
+      water.time = @time
+      water.night = @quest.night? ? 1_f32 : 0_f32
+      water.yaw = orbit.yaw
+      water.pitch = orbit.pitch
       @water << S::MeshDrawable3D.new(WATER_MESH, G::Material3D.new(unlit: true, casts_shadow: false,
-        program: WATER, parameters: StaticArray[@time, @quest.night? ? 1_f32 : 0_f32, orbit.yaw, orbit.pitch]))
+        program: WATER, parameters: G::ShaderParameters.new(water)))
       @mill << S::Transform3D.new(Matrix.identity.translate(5.2_f32, 3.18_f32, -2.05_f32).rotate_z(@time * 0.44_f32))
       if @plant_night != @quest.night?
         @plant_night = @quest.night?

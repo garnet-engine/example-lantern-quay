@@ -3,13 +3,8 @@ require "./island_scenery"
 module Garnet::Examples::LanternQuay
   class Scenery
     private INTERIOR_CLEAR = Color.new(0.012_f32, 0.021_f32, 0.026_f32, 1_f32)
-    private POOL           = G::Fragment3D.new(
-      glsl: "#version 330 core\nin vec3 worldPosition;\nuniform vec4 userParameters;\nout vec4 pixel;\n" +
-            WATER_SHADING + "\nvoid main() { pixel = vec4(quayPool(worldPosition.xz, userParameters.x), 1.0); }",
-      metal: "#define vec2 float2\n#define vec3 float3\n" + WATER_SHADING +
-             "\nfragment float4 mesh3d_fragment(Mesh3DVertex input [[stage_in]], constant float4 &params [[buffer(4)]]) { " +
-             "return float4(quayPool(input.world_position.xz, params.x), 1.0); }")
-    private CRYSTAL = Model::Geometry.revolve([
+    private POOL           = G::Fragment3D.new(Shaders::Pool::QUAY_POOL_FRAGMENT, Shaders::Pool::QuayPoolParameters)
+    private CRYSTAL        = Model::Geometry.revolve([
       M::Vec2.new(0.29_f32, 0_f32), M::Vec2.new(0.36_f32, 0.24_f32),
       M::Vec2.new(0.27_f32, 0.76_f32), M::Vec2.new(0.002_f32, 1_f32),
     ], sides: 5)
@@ -166,8 +161,10 @@ module Garnet::Examples::LanternQuay
 
     private def update_pool : Nil
       if water = @cave_water
+        pool = Shaders::Pool::QuayPoolParameters.new
+        pool.time = @time
         water << S::MeshDrawable3D.new(@pool_mesh.not_nil!, G::Material3D.new(unlit: true, casts_shadow: false,
-          program: POOL, parameters: StaticArray[@time, 0_f32, 0_f32, 0_f32]))
+          program: POOL, parameters: G::ShaderParameters.new(pool)))
       end
     end
 
