@@ -20,6 +20,20 @@ scripts/check-composition example-quay
 "${TMPDIR:-/tmp}/garnet-lantern-quay"
 ```
 
+On Windows, set up the toolchain from the workspace's
+[getting-started guide](../docs/getting-started.md#windows): MSVC, Crystal,
+GNU make, GLFW 3.4, vcpkg's `harfbuzz[core]`, `fribidi` and `libunibreak`,
+and Rust (rustup, MSVC toolchain). Build from a Developer Command Prompt or
+PowerShell, not Git Bash, whose `link.exe` shadows MSVC's when Cargo runs:
+
+```bat
+cd example-lantern-quay
+garnet build --target desktop-gl
+.garnet\build\desktop-gl-debug\LanternQuay.exe
+```
+
+The `desktop-vulkan` target builds the same game on the Vulkan renderer.
+
 - **WASD or arrows** to walk relative to the camera.
 - **E** to talk, enter, or leave when the interaction prompt appears.
 - **Q / R** to orbit, or **right-drag** to rotate and tilt the view.
