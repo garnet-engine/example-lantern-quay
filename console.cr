@@ -6,19 +6,29 @@ require "garnet-text-system"
 module Garnet::Examples::LanternQuay
   # Marker components for Lantern Quay's HUD and conversation UI nodes.
   struct HudPanel < Garnet::Component; end
+
   struct FooterPanel < Garnet::Component; end
+
   struct LocationLabel < Garnet::Component; end
+
   struct ObjectiveLabel < Garnet::Component; end
+
   struct PromptLabel < Garnet::Component; end
+
   struct LightButton < Garnet::Component; end
+
   struct DialogSpeaker < Garnet::Component; end
+
   struct DialogText < Garnet::Component; end
+
   struct PositiveButton < Garnet::Component; end
+
   struct NegativeButton < Garnet::Component; end
+
+  struct ConversationDialog < Garnet::Component; end
 
   # UI synchronization state stored as a World resource.
   class ConsoleState
-    getter modal = Garnet::Signals::State(Bool).new(false)
     getter family : Garnet::Text::FontFamily
     property last_dialogue : Dialogue? = nil
     property last_location : String? = nil
@@ -83,8 +93,10 @@ module Garnet::Examples::LanternQuay
       footer << title(family, "Q / R or right drag  Orbit     Home  Reset camera", 11_f32, STEEL)
       root << footer
 
-      dialog = U::Widgets.dialog(root, state.modal, 478_f32, 205_f32, label: "Conversation",
+      dialog = U::Widgets.dialog(root, 478_f32, 205_f32, label: "Conversation",
         dismiss_outside: false, backdrop: Color.new(0, 0, 0, 0.34))
+      # Open while `Quest#dialogue` is set (see `refresh`).
+      dialog << ConversationDialog.new
       # The modal keeps Escape, which declines like the `:leave` action.
       dialog << U::Dismissible.new(false) { world.emit(Choice.new(false)); nil }
       dialog_speaker = title(family, "", 24_f32, IVORY)
@@ -153,7 +165,7 @@ module Garnet::Examples::LanternQuay
             e << e[U::Style].with_display(!current.decline.nil?)
           end
         end
-        state.modal.set(!current.nil?)
+        world.query(ConversationDialog) { |e, _| e << U::Shown.new(!current.nil?) }
       end
     end
 
