@@ -254,10 +254,11 @@ end
 
 describe "Lantern Quay texture assets" do
   it "keeps a distinct import identity for every texture" do
-    textures = Dir.glob(File.expand_path("../assets/*.{png,jpg}", __DIR__))
+    assets = File.expand_path("../assets", __DIR__)
+    textures = Dir.children(assets).select { |name| File.extname(name).downcase.in?(".png", ".jpg") }
     textures.should_not be_empty
     ids = textures.map do |texture|
-      sidecar = JSON.parse(File.read("#{texture}.garnet.json"))
+      sidecar = JSON.parse(File.read(File.join(assets, "#{texture}.garnet.json")))
       sidecar["kind"].as_s.should eq("texture")
       UUID.new(sidecar["guid"].as_s)
     end
