@@ -1,4 +1,6 @@
 require "spec"
+require "json"
+require "uuid"
 require "garnet-engine/default_plugins"
 require "../town"
 
@@ -247,5 +249,18 @@ end
 describe Quay::Island do
   it "keeps the water shaders' shore module in step with the island shoreline" do
     File.read(File.expand_path("../shaders/shore.slang", __DIR__)).should eq(Quay::Island.shore_slang)
+  end
+end
+
+describe "Lantern Quay texture assets" do
+  it "keeps a distinct import identity for every texture" do
+    textures = Dir.glob(File.expand_path("../assets/*.{png,jpg}", __DIR__))
+    textures.should_not be_empty
+    ids = textures.map do |texture|
+      sidecar = JSON.parse(File.read("#{texture}.garnet.json"))
+      sidecar["kind"].as_s.should eq("texture")
+      UUID.new(sidecar["guid"].as_s)
+    end
+    ids.uniq.size.should eq(textures.size)
   end
 end
