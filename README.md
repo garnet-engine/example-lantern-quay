@@ -10,6 +10,9 @@ carpenter's stall, and return to Mara. Nessa is near the mill. Rowan and
 Elin have their own conversations in Alderwick. Look for the interaction
 prompt when you approach the front of a building or the cave entrance.
 
+Each texture has a `.garnet.json` sidecar that preserves its import identity.
+Keep that file with the texture when moving or renaming it.
+
 ## Play
 
 Build the desktop OpenGL version from the workspace root. The build uses
